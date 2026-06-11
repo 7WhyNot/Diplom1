@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Project {
+  id                 Int            @id @default(autoincrement())
+  name               String
+  createdAt          DateTime       @default(now())
+  apiKey             String?        @unique
+  threshold          Float          @default(0.1)
+  ignoreAntialiasing Boolean        @default(true)
+  shiftTolerance     Int            @default(0)
+  testScenarios      TestScenario[]
+  testRuns           TestRun[]
+}
+
+model TestScenario {
+  id              Int          @id @default(autoincrement())
+  projectId       Int
+  url             String
+  viewportWidth   Int
+  viewportHeight  Int
+  ignoreSelectors String[]     @default([])
+  userAgent       String?
+  headers         Json?
+  cookies         Json?
+  captureDelayMs  Int          @default(0)
+  waitForSelector String?
+  createdAt       DateTime     @default(now())
+  project         Project      @relation(fields: [projectId], references: [id])
+  testResults     TestResult[]
+  baseline        Baseline?
+
+  @@index([projectId])
+}
+
+model Baseline {
+  id         Int          @id @default(autoincrement())
+  scenarioId Int          @unique
+  imageUrl   String
+  source     String       @default("auto")
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  scenario   TestScenario @relation(fields: [scenarioId], references: [id])
+}
+
+model TestRun {
+  id            Int          @id @default(autoincrement())
+  projectId     Int
+  status        String
+  source        String       @default("manual")
+  branch        String?
+  commitHash    String?
+  commitMessage String?
+  createdAt     DateTime     @default(now())
+  finishedAt    DateTime?
+  project       Project      @relation(fields: [projectId], references: [id])
+  testResults   TestResult[]
+
+  @@index([projectId, createdAt])
+  @@index([createdAt])
+}
+
+model TestResult {
+  id             Int          @id @default(autoincrement())
+  testRunId      Int
+  scenarioId     Int
+  baselineUrl    String?
+  currentUrl     String?
+  diffUrl        String?
+  diffPercentage Float?
+  diffPixelCount Int?
+  diffRegions    Json?
+  errorMessage   String?
+  durationMs     Int?
+  status         String
+  createdAt      DateTime     @default(now())
+  testRun        TestRun      @relation(fields: [testRunId], references: [id])
+  scenario       TestScenario @relation(fields: [scenarioId], references: [id])
+
+  @@index([testRunId])
+  @@index([scenarioId, status, createdAt])
+}

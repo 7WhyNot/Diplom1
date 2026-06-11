@@ -1,0 +1,29 @@
+{
+  "name": "vrt-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "start:worker": "node src/worker.js",
+    "dev:all": "concurrently \"npm run start\" \"npm run start:worker\""
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1064.0",
+    "@prisma/client": "^6.9.0",
+    "bullmq": "^5.78.0",
+    "cors": "^2.8.6",
+    "dotenv": "^16.5.0",
+    "express": "^5.2.1",
+    "ioredis": "^5.11.1",
+    "pixelmatch": "^6.0.0",
+    "playwright": "1.52.0",
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "concurrently": "^10.0.3",
+    "prisma": "^6.9.0"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  }
+}
